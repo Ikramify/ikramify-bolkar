@@ -4,7 +4,7 @@
 
 **Bolo, kaam ho jayega.** Voice-first AI for Pakistan's non-English users.
 
-### ▶️ Live Demo: https://ikramify.github.io/ikramify-bolkar/
+### ▶️ Live App: https://ikramify.github.io/ikramify-bolkar/
 
 ## The Problem
 
@@ -18,7 +18,7 @@ BolKar is a voice-first operating layer: one big mic button, speak Roman Urdu, a
 
 | Page | What it does |
 |---|---|
-| `index.html` | Landing — problem, how it works, modules, demo commands, impact, FAQ |
+| `index.html` | Landing — problem, how it works, modules, example commands, impact, FAQ |
 | `app.html` | **Voice Assistant** — Web Speech API (ur-PK, en fallback), voice reply, typing fallback, command chips |
 | `khata.html` | **Udhaar Khata** — customers, balances, search, WhatsApp reminder text |
 | `orders.html` | **Orders** — create, status flow, today's sales |
@@ -41,7 +41,7 @@ All pages share one data layer (`assets/app.js`, localStorage) — speak an udha
 ## Architecture
 
 - Vanilla HTML/CSS/JS multi-page app — zero build step, GitHub Pages ready
-- `assets/app.js` — shared store, seed demo data, Roman Urdu intent engine (name + amount + action parsing, digit & word numbers), slab bill estimator
+- `assets/app.js` — shared clean store (starts empty, professional working mode), Roman Urdu intent engine (name + amount + action parsing, digit & word numbers), slab bill estimator
 - Web Speech API for recognition (`ur-PK`) and `speechSynthesis` for voice replies, with graceful typing fallback
 - Accessibility-first: big type, large touch targets, mobile bottom navigation
 

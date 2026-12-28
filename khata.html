@@ -17,17 +17,16 @@
 <div class="summary-grid" id="khataSummary"></div>
 <div class="card" style="margin-bottom:26px"><h3>Naya udhaar / payment</h3>
 <form id="khataForm"><div class="form-grid">
-<div class="field"><label>Customer naam</label><input id="kName" required placeholder="Ahmed"></div>
+<div class="field"><label>Customer naam</label><input id="kName" required placeholder="Customer ka naam"></div>
 <div class="field"><label>Rakam (Rs.)</label><input id="kAmount" type="number" min="1" required placeholder="500"></div>
-<div class="field"><label>Phone (optional)</label><input id="kPhone" placeholder="0300-1234567"></div>
+<div class="field"><label>Phone (optional)</label><input id="kPhone" placeholder="03XX-XXXXXXX"></div>
 <div class="field"><label>Type</label><select id="kType"><option value="udhaar">Udhaar diya</option><option value="payment">Payment mili</option></select></div>
 </div><button class="btn" type="submit">Khata mein likho</button></form></div>
 <div class="field"><label>Customer dhoondo</label><input id="kSearch" placeholder="Naam likho…"></div>
 <div class="list" id="khataList"></div>
 </div></main>
 <footer class="site"><div class="wrap foot-grid">
-<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
-<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p></div>
 <div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
 <div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
 </div></footer>
@@ -49,7 +48,7 @@ function render(){
     return '<div class="row-card"><div class="grow"><h3>'+BolKar.esc(c.name)+'</h3><div class="muted">'+BolKar.esc(c.phone||"Phone nahi")+' · Akhri: '+(last?last.type+" "+BolKar.money(last.amount):"—")+'</div></div>'+
     '<div class="amount '+(c.balance>0?"due":"")+'">'+BolKar.money(c.balance)+'</div>'+
     (c.balance>0?'<button class="btn small orange" data-remind="'+BolKar.esc(c.name)+'|'+c.balance+'">WhatsApp reminder copy</button>':'<span class="badge">Clear ✅</span>')+'</div>';
-  }).join(""):'<div class="card"><p>Koi customer nahi mila.</p></div>';
+  }).join(""):(data.customers.length?'<div class="card"><p>Is naam ka koi customer nahi mila. Naam check karke dobara dhoondein.</p></div>':'<div class="card"><h3>Abhi koi khata nahi</h3><p>Pehla udhaar likhein — upar form bharein, ya Voice App mein bolo: "Ahmed ka 500 udhaar likho".</p></div>');
   document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
     var p=b.getAttribute("data-remind").split("|");
     var txt="Assalam o alaikum "+p[0]+" bhai, aapka "+BolKar.money(+p[1])+" udhaar baqi hai. Meherbani karke jald ada kar dein. Shukriya!";

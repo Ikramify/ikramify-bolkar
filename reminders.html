@@ -23,8 +23,7 @@
 <div class="list" id="remList"></div>
 </div></main>
 <footer class="site"><div class="wrap foot-grid">
-<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
-<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p></div>
 <div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
 <div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
 </div></footer>
@@ -39,7 +38,7 @@ function render(){
     return '<div class="row-card"><div class="grow"><h3 style="'+(r.done?"text-decoration:line-through;opacity:.55":"")+'">'+BolKar.esc(r.text)+'</h3><div class="muted">📅 '+r.date+' · ⏰ '+r.time+'</div></div>'+
     (r.done?'<span class="badge">Ho gaya ✅</span>':'<button class="btn small" data-done="'+r.id+'">Ho gaya</button>')+
     '<button class="btn small danger" data-del="'+r.id+'">Delete</button></div>';
-  }).join(""):'<div class="card"><p>Abhi koi reminder nahi. Voice App mein bolo: "Kal 9 baje dawai yaad dilao".</p></div>';
+  }).join(""):'<div class="card"><h3>Abhi koi reminder nahi</h3><p>Pehla reminder lagayein — upar form bharein, ya Voice App mein bolo: "Kal 9 baje dawai yaad dilao".</p></div>';
   document.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){var r=data.reminders.filter(function(x){return x.id===b.getAttribute("data-done");})[0];r.done=true;BolKar.save(data);render();};});
   document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){data.reminders=data.reminders.filter(function(x){return x.id!==b.getAttribute("data-del");});BolKar.save(data);render();};});
 }
