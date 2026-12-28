@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijli Bill Estimator — IkramiFy BolKar</title><meta name="description" content="BolKar bijli bill estimate and appliance planner.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="bill">
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><img src="logo.png" alt="BolKar logo"><span><b>IkramiFy BolKar</b><small>Bolo, kaam ho jayega</small></span></a>
+<button class="burger" aria-label="Menu">☰</button>
+<nav class="links"><a data-nav="home" href="index.html">Home</a><a data-nav="app" href="app.html">Voice App</a><a data-nav="khata" href="khata.html">Khata</a><a data-nav="orders" href="orders.html">Orders</a><a data-nav="bill" href="bill.html">Bijli Bill</a><a data-nav="reminders" href="reminders.html">Reminders</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="page-head"><h1>⚡ Bijli Bill Estimator</h1><p>Units batao, bill ka estimate lo. Appliance planner se pehle hi plan karo.</p></div>
+<div class="app-shell"><div class="grid2">
+<div class="card"><h3>Units se bill</h3>
+<div class="field"><label>Monthly units</label><input id="units" type="number" min="0" value="250"></div>
+<input id="unitsRange" type="range" min="0" max="1000" value="250" style="padding:0;min-height:0">
+<div id="billOut" style="margin-top:20px"></div>
+<p class="muted" style="margin-top:12px">Ye slab-based estimate hai. Asal bill DISCO, tax aur fuel adjustment par depend karta hai.</p></div>
+<div class="card"><h3>Appliance planner</h3><p class="muted" style="margin-bottom:16px">Roz kitne ghante chalta hai?</p>
+<div id="appliances"></div>
+<div id="planOut" style="margin-top:18px"></div></div>
+</div></div></main>
+<footer class="site"><div class="wrap foot-grid">
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
+<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
+<div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
+</div></footer>
+<nav class="bottom-nav"><a data-nav="home" href="index.html"><span>🏠</span>Home</a><a data-nav="app" href="app.html"><span>🎙️</span>Voice</a><a data-nav="khata" href="khata.html"><span>📒</span>Khata</a><a data-nav="orders" href="orders.html"><span>🧾</span>Orders</a><a data-nav="bill" href="bill.html"><span>⚡</span>Bijli</a><a data-nav="reminders" href="reminders.html"><span>⏰</span>Reminders</a></nav>
+<script src="assets/app.js"></script>
+<script>
+function showBill(){
+  var u=+document.getElementById("units").value||0;
+  document.getElementById("unitsRange").value=Math.min(1000,u);
+  var b=BolKar.estimateBill(u);
+  document.getElementById("billOut").innerHTML=
+   '<div class="summary-card"><b>'+BolKar.money(b.total)+'</b><span>'+b.units+' unit ka takreeban bill</span></div>'+
+   '<p style="margin-top:14px">Energy: <b>'+BolKar.money(b.energy)+'</b> · Fixed: <b>'+BolKar.money(b.fixed)+'</b> · Tax est.: <b>'+BolKar.money(b.tax)+'</b></p>'+
+   (u>300?'<p class="badge red" style="margin-top:10px">⚠️ 300+ unit — mehnga slab!</p>':u>200?'<p class="badge orange" style="margin-top:10px">200+ unit — bill barh raha hai</p>':'<p class="badge" style="margin-top:10px">✅ Control mein hai</p>');
+}
+document.getElementById("units").addEventListener("input",showBill);
+document.getElementById("unitsRange").addEventListener("input",function(){document.getElementById("units").value=this.value;showBill();});
+var APPS=[["AC (1.5 ton)",1500,8],["Fridge",150,24],["Fan",75,16],["TV",100,6],["Water motor",750,1],["Lights (LED x6)",60,10]];
+var appBox=document.getElementById("appliances");
+appBox.innerHTML=APPS.map(function(a,i){
+ return '<div class="form-grid" style="align-items:end"><div class="field"><label>'+a[0]+' ('+a[1]+'W)</label></div>'+
+ '<div class="field"><input type="number" min="0" max="24" value="'+a[2]+'" data-app="'+i+'" aria-label="'+a[0]+' hours"></div></div>';
+}).join("");
+function showPlan(){
+  var units=0;
+  document.querySelectorAll("[data-app]").forEach(function(inp){
+    var a=APPS[+inp.getAttribute("data-app")];
+    var duty=a[0].indexOf("Fridge")>-1?0.4:1;
+    units+=a[1]*duty*(+inp.value||0)*30/1000;
+  });
+  units=Math.round(units);var b=BolKar.estimateBill(units);
+  document.getElementById("planOut").innerHTML='<div class="summary-card alt"><b>'+units+' unit</b><span>mahina estimate · bill takreeban '+BolKar.money(b.total)+'</span></div>';
+}
+document.querySelectorAll("[data-app]").forEach(function(i){i.addEventListener("input",showPlan);});
+showBill();showPlan();
+</script>
+</body></html>

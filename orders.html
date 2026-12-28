@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders — IkramiFy BolKar</title><meta name="description" content="BolKar orders and daily sales.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="orders">
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><img src="logo.png" alt="BolKar logo"><span><b>IkramiFy BolKar</b><small>Bolo, kaam ho jayega</small></span></a>
+<button class="burger" aria-label="Menu">☰</button>
+<nav class="links"><a data-nav="home" href="index.html">Home</a><a data-nav="app" href="app.html">Voice App</a><a data-nav="khata" href="khata.html">Khata</a><a data-nav="orders" href="orders.html">Orders</a><a data-nav="bill" href="bill.html">Bijli Bill</a><a data-nav="reminders" href="reminders.html">Reminders</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="page-head"><h1>🧾 Orders</h1><p>Order likho, status badlo, aaj ki sale dekho.</p></div>
+<div class="app-shell">
+<div class="summary-grid" id="orderSummary"></div>
+<div class="card" style="margin-bottom:26px"><h3>Naya order</h3>
+<form id="orderForm"><div class="form-grid">
+<div class="field"><label>Item</label><input id="oItem" required placeholder="Chicken Biryani"></div>
+<div class="field"><label>Quantity</label><input id="oQty" type="number" min="1" value="1" required></div>
+<div class="field"><label>Price per item (Rs.)</label><input id="oPrice" type="number" min="0" value="350" required></div>
+<div class="field"><label>Customer</label><input id="oCustomer" placeholder="Walk-in"></div>
+</div><button class="btn" type="submit">Order likho</button></form></div>
+<div class="list" id="orderList"></div>
+</div></main>
+<footer class="site"><div class="wrap foot-grid">
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
+<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
+<div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
+</div></footer>
+<nav class="bottom-nav"><a data-nav="home" href="index.html"><span>🏠</span>Home</a><a data-nav="app" href="app.html"><span>🎙️</span>Voice</a><a data-nav="khata" href="khata.html"><span>📒</span>Khata</a><a data-nav="orders" href="orders.html"><span>🧾</span>Orders</a><a data-nav="bill" href="bill.html"><span>⚡</span>Bijli</a><a data-nav="reminders" href="reminders.html"><span>⏰</span>Reminders</a></nav>
+<script src="assets/app.js"></script>
+<script>
+var data=BolKar.load();
+var NEXT={New:"Preparing",Preparing:"Delivered",Delivered:null,Cancelled:null};
+function render(){
+  var s=BolKar.salesToday(data);
+  var pending=data.orders.filter(function(o){return o.status==="New"||o.status==="Preparing";}).length;
+  document.getElementById("orderSummary").innerHTML=
+   '<div class="summary-card"><b>'+BolKar.money(s.total)+'</b><span>Aaj ki sale</span></div>'+
+   '<div class="summary-card alt"><b>'+s.count+'</b><span>Aaj ke orders</span></div>'+
+   '<div class="summary-card alt"><b>'+pending+'</b><span>Pending orders</span></div>';
+  var sorted=data.orders.slice().reverse();
+  document.getElementById("orderList").innerHTML=sorted.length?sorted.map(function(o){
+    var badge=o.status==="Delivered"?"badge":(o.status==="Cancelled"?"badge red":"badge orange");
+    return '<div class="row-card"><div class="grow"><h3>'+o.qty+' x '+BolKar.esc(o.item)+'</h3><div class="muted">'+BolKar.esc(o.customer)+' · '+o.date+'</div></div>'+
+    '<span class="'+badge+'">'+o.status+'</span><div class="amount">'+BolKar.money(o.qty*o.price)+'</div>'+
+    (NEXT[o.status]?'<button class="btn small" data-next="'+o.id+'">'+NEXT[o.status]+' karo</button>':"")+
+    (o.status!=="Cancelled"&&o.status!=="Delivered"?'<button class="btn small danger" data-cancel="'+o.id+'">Cancel</button>':"")+'</div>';
+  }).join(""):'<div class="card"><p>Abhi koi order nahi.</p></div>';
+  document.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(){var o=data.orders.filter(function(x){return x.id===b.getAttribute("data-next");})[0];o.status=NEXT[o.status];BolKar.save(data);render();};});
+  document.querySelectorAll("[data-cancel]").forEach(function(b){b.onclick=function(){var o=data.orders.filter(function(x){return x.id===b.getAttribute("data-cancel");})[0];o.status="Cancelled";BolKar.save(data);render();};});
+}
+document.getElementById("orderForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  data.orders.push({id:BolKar.uid(),item:document.getElementById("oItem").value.trim(),
+   qty:+document.getElementById("oQty").value,price:+document.getElementById("oPrice").value,
+   customer:document.getElementById("oCustomer").value.trim()||"Walk-in",status:"New",date:BolKar.todayStr()});
+  BolKar.save(data);e.target.reset();document.getElementById("oQty").value=1;render();BolKar.toast("Order likh diya ✅");
+});
+render();
+</script>
+</body></html>

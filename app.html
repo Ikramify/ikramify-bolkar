@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Assistant — IkramiFy BolKar</title><meta name="description" content="BolKar voice assistant — Roman Urdu commands.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="app">
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><img src="logo.png" alt="BolKar logo"><span><b>IkramiFy BolKar</b><small>Bolo, kaam ho jayega</small></span></a>
+<button class="burger" aria-label="Menu">☰</button>
+<nav class="links"><a data-nav="home" href="index.html">Home</a><a data-nav="app" href="app.html">Voice App</a><a data-nav="khata" href="khata.html">Khata</a><a data-nav="orders" href="orders.html">Orders</a><a data-nav="bill" href="bill.html">Bijli Bill</a><a data-nav="reminders" href="reminders.html">Reminders</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="page-head"><h1>🎙️ Voice Assistant</h1><p>Bara mic dabao aur Roman Urdu bolo. Ya neeche type kar do — dono chalte hain.</p></div>
+<div class="app-shell">
+<div class="mic-wrap">
+<button class="mic-btn" id="micBtn" aria-label="Bolna shuru karo">🎙️</button>
+<div class="mic-status" id="micStatus">Mic dabao aur bolo</div>
+<label style="display:inline-flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="speakToggle" checked style="width:24px;height:24px;min-height:0"> Jawab awaaz mein sunao</label>
+</div>
+<div class="chips" style="margin-bottom:22px" id="chipRow"></div>
+<div class="chat" id="chatBox"></div>
+<form class="type-row" id="typeForm"><input id="typeInput" placeholder="Ya yahan likho: Ahmed ka 500 udhaar likho" autocomplete="off"><button class="btn orange" type="submit">Bhejo</button></form>
+</div></main>
+<footer class="site"><div class="wrap foot-grid">
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
+<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
+<div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
+</div></footer>
+<nav class="bottom-nav"><a data-nav="home" href="index.html"><span>🏠</span>Home</a><a data-nav="app" href="app.html"><span>🎙️</span>Voice</a><a data-nav="khata" href="khata.html"><span>📒</span>Khata</a><a data-nav="orders" href="orders.html"><span>🧾</span>Orders</a><a data-nav="bill" href="bill.html"><span>⚡</span>Bijli</a><a data-nav="reminders" href="reminders.html"><span>⏰</span>Reminders</a></nav>
+<script src="assets/app.js"></script>
+<script>
+var data=BolKar.load();
+var chatBox=document.getElementById("chatBox"),statusEl=document.getElementById("micStatus");
+var COMMANDS=["Ahmed ka 500 udhaar likho","Bilal ne 200 diye","Ahmed ka balance kitna hai","Aaj ki sale kitni hui","Order likho 2 biryani","250 unit bijli bill kitna","Kal 9 baje dawai yaad dilao","Kya kar sakte ho"];
+var chipRow=document.getElementById("chipRow");
+COMMANDS.forEach(function(c){var b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=function(){run(c);};chipRow.appendChild(b);});
+function addMsg(text,who,speakBtn){
+  var d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  if(speakBtn){var br=document.createElement("br");var s=document.createElement("button");s.className="btn small ghost speak";s.textContent="🔊 Suno";s.onclick=function(){BolKar.speak(text);};d.appendChild(br);d.appendChild(s);}
+  chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;
+}
+function run(text){
+  if(!text||!text.trim())return;
+  addMsg(text,"user",false);
+  var res=BolKar.applyCommand(text,data);
+  data.chat.push({user:text,bot:res.reply});BolKar.save(data);
+  setTimeout(function(){addMsg(res.reply,"bot",true);
+    if(document.getElementById("speakToggle").checked)BolKar.speak(res.reply);
+  },350);
+}
+addMsg("Assalam o alaikum! Main BolKar hoon. Bolo: 'Ahmed ka 500 udhaar likho' ya neeche chip dabao.","bot",true);
+document.getElementById("typeForm").addEventListener("submit",function(e){e.preventDefault();var i=document.getElementById("typeInput");run(i.value);i.value="";});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var micBtn=document.getElementById("micBtn");
+if(!SR){statusEl.textContent="Is browser mein voice support nahi — type kar ke bolo, sab chalta hai.";}
+micBtn.addEventListener("click",function(){
+  if(!SR){document.getElementById("typeInput").focus();return;}
+  var rec=new SR();rec.lang="ur-PK";rec.interimResults=false;rec.maxAlternatives=1;
+  micBtn.classList.add("listening");statusEl.textContent="Sun raha hoon… bolo";
+  rec.onresult=function(e){var txt=e.results[0][0].transcript;statusEl.textContent="Suna: "+txt;run(txt);};
+  rec.onerror=function(){statusEl.textContent="Awaaz nahi mili — dobara mic dabao ya type karo.";};
+  rec.onend=function(){micBtn.classList.remove("listening");};
+  try{rec.start();}catch(e){micBtn.classList.remove("listening");statusEl.textContent="Mic start nahi hua — type kar ke bolo.";}
+});
+</script>
+</body></html>

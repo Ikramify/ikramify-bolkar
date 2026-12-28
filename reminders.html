@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reminders — IkramiFy BolKar</title><meta name="description" content="BolKar reminders.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="reminders">
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><img src="logo.png" alt="BolKar logo"><span><b>IkramiFy BolKar</b><small>Bolo, kaam ho jayega</small></span></a>
+<button class="burger" aria-label="Menu">☰</button>
+<nav class="links"><a data-nav="home" href="index.html">Home</a><a data-nav="app" href="app.html">Voice App</a><a data-nav="khata" href="khata.html">Khata</a><a data-nav="orders" href="orders.html">Orders</a><a data-nav="bill" href="bill.html">Bijli Bill</a><a data-nav="reminders" href="reminders.html">Reminders</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="page-head"><h1>⏰ Reminders</h1><p>Dawai, payment, kaam — bol kar ya likh kar yaad dilao.</p></div>
+<div class="app-shell">
+<div class="card" style="margin-bottom:26px"><h3>Naya reminder</h3>
+<form id="remForm"><div class="form-grid">
+<div class="field"><label>Kya yaad karna hai?</label><input id="rText" required placeholder="Dawai leni hai"></div>
+<div class="field"><label>Time</label><input id="rTime" type="time" value="09:00" required></div>
+<div class="field"><label>Date</label><input id="rDate" type="date" required></div>
+</div><button class="btn" type="submit">Reminder lagao</button></form></div>
+<div class="list" id="remList"></div>
+</div></main>
+<footer class="site"><div class="wrap foot-grid">
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
+<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
+<div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
+</div></footer>
+<nav class="bottom-nav"><a data-nav="home" href="index.html"><span>🏠</span>Home</a><a data-nav="app" href="app.html"><span>🎙️</span>Voice</a><a data-nav="khata" href="khata.html"><span>📒</span>Khata</a><a data-nav="orders" href="orders.html"><span>🧾</span>Orders</a><a data-nav="bill" href="bill.html"><span>⚡</span>Bijli</a><a data-nav="reminders" href="reminders.html"><span>⏰</span>Reminders</a></nav>
+<script src="assets/app.js"></script>
+<script>
+var data=BolKar.load();
+document.getElementById("rDate").value=BolKar.todayStr();
+function render(){
+  var sorted=data.reminders.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
+  document.getElementById("remList").innerHTML=sorted.length?sorted.map(function(r){
+    return '<div class="row-card"><div class="grow"><h3 style="'+(r.done?"text-decoration:line-through;opacity:.55":"")+'">'+BolKar.esc(r.text)+'</h3><div class="muted">📅 '+r.date+' · ⏰ '+r.time+'</div></div>'+
+    (r.done?'<span class="badge">Ho gaya ✅</span>':'<button class="btn small" data-done="'+r.id+'">Ho gaya</button>')+
+    '<button class="btn small danger" data-del="'+r.id+'">Delete</button></div>';
+  }).join(""):'<div class="card"><p>Abhi koi reminder nahi. Voice App mein bolo: "Kal 9 baje dawai yaad dilao".</p></div>';
+  document.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){var r=data.reminders.filter(function(x){return x.id===b.getAttribute("data-done");})[0];r.done=true;BolKar.save(data);render();};});
+  document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){data.reminders=data.reminders.filter(function(x){return x.id!==b.getAttribute("data-del");});BolKar.save(data);render();};});
+}
+document.getElementById("remForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  data.reminders.push({id:BolKar.uid(),text:document.getElementById("rText").value.trim(),
+   time:document.getElementById("rTime").value,date:document.getElementById("rDate").value,done:false});
+  BolKar.save(data);document.getElementById("rText").value="";render();BolKar.toast("Reminder lag gaya ⏰");
+});
+render();
+</script>
+</body></html>

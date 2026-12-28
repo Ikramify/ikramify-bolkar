@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhaar Khata — IkramiFy BolKar</title><meta name="description" content="BolKar udhaar khata — customers and balances.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="khata">
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><img src="logo.png" alt="BolKar logo"><span><b>IkramiFy BolKar</b><small>Bolo, kaam ho jayega</small></span></a>
+<button class="burger" aria-label="Menu">☰</button>
+<nav class="links"><a data-nav="home" href="index.html">Home</a><a data-nav="app" href="app.html">Voice App</a><a data-nav="khata" href="khata.html">Khata</a><a data-nav="orders" href="orders.html">Orders</a><a data-nav="bill" href="bill.html">Bijli Bill</a><a data-nav="reminders" href="reminders.html">Reminders</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="page-head"><h1>📒 Udhaar Khata</h1><p>Customers aur balances. Voice se likha udhaar yahan foran dikhta hai.</p></div>
+<div class="app-shell">
+<div class="summary-grid" id="khataSummary"></div>
+<div class="card" style="margin-bottom:26px"><h3>Naya udhaar / payment</h3>
+<form id="khataForm"><div class="form-grid">
+<div class="field"><label>Customer naam</label><input id="kName" required placeholder="Ahmed"></div>
+<div class="field"><label>Rakam (Rs.)</label><input id="kAmount" type="number" min="1" required placeholder="500"></div>
+<div class="field"><label>Phone (optional)</label><input id="kPhone" placeholder="0300-1234567"></div>
+<div class="field"><label>Type</label><select id="kType"><option value="udhaar">Udhaar diya</option><option value="payment">Payment mili</option></select></div>
+</div><button class="btn" type="submit">Khata mein likho</button></form></div>
+<div class="field"><label>Customer dhoondo</label><input id="kSearch" placeholder="Naam likho…"></div>
+<div class="list" id="khataList"></div>
+</div></main>
+<footer class="site"><div class="wrap foot-grid">
+<div><h3>IkramiFy BolKar</h3><p>Voice-first AI for Pakistan's non-English users. Bolo, kaam ho jayega — no typing, no English menus.</p>
+<p style="margin-top:14px"><button class="btn small orange" data-reset>Reset Demo Data</button></p></div>
+<div><h3>Modules</h3><p><a href="app.html">Voice App</a><br><a href="khata.html">Udhaar Khata</a><br><a href="orders.html">Orders</a><br><a href="bill.html">Bijli Bill</a><br><a href="reminders.html">Reminders</a></p></div>
+<div><h3>Built by Ikramullah Soomro</h3><p><a href="https://github.com/Ikramify">GitHub</a> · <a href="https://www.linkedin.com/in/ikram-somro-830501390">LinkedIn</a><br><a href="https://linktr.ee/ikramportfolio">Portfolio</a> · <a href="mailto:ikramifystudio@gmail.com">ikramifystudio@gmail.com</a></p></div>
+</div></footer>
+<nav class="bottom-nav"><a data-nav="home" href="index.html"><span>🏠</span>Home</a><a data-nav="app" href="app.html"><span>🎙️</span>Voice</a><a data-nav="khata" href="khata.html"><span>📒</span>Khata</a><a data-nav="orders" href="orders.html"><span>🧾</span>Orders</a><a data-nav="bill" href="bill.html"><span>⚡</span>Bijli</a><a data-nav="reminders" href="reminders.html"><span>⏰</span>Reminders</a></nav>
+<script src="assets/app.js"></script>
+<script>
+var data=BolKar.load();
+function render(){
+  var total=data.customers.reduce(function(s,c){return s+c.balance;},0);
+  var due=data.customers.filter(function(c){return c.balance>0;}).length;
+  document.getElementById("khataSummary").innerHTML=
+   '<div class="summary-card"><b>'+BolKar.money(total)+'</b><span>Total udhaar baqi</span></div>'+
+   '<div class="summary-card alt"><b>'+data.customers.length+'</b><span>Customers</span></div>'+
+   '<div class="summary-card alt"><b>'+due+'</b><span>Udhaar walay</span></div>';
+  var q=(document.getElementById("kSearch").value||"").toLowerCase();
+  var list=data.customers.filter(function(c){return c.name.toLowerCase().indexOf(q)>-1;});
+  document.getElementById("khataList").innerHTML=list.length?list.map(function(c){
+    var last=c.txns[c.txns.length-1];
+    return '<div class="row-card"><div class="grow"><h3>'+BolKar.esc(c.name)+'</h3><div class="muted">'+BolKar.esc(c.phone||"Phone nahi")+' · Akhri: '+(last?last.type+" "+BolKar.money(last.amount):"—")+'</div></div>'+
+    '<div class="amount '+(c.balance>0?"due":"")+'">'+BolKar.money(c.balance)+'</div>'+
+    (c.balance>0?'<button class="btn small orange" data-remind="'+BolKar.esc(c.name)+'|'+c.balance+'">WhatsApp reminder copy</button>':'<span class="badge">Clear ✅</span>')+'</div>';
+  }).join(""):'<div class="card"><p>Koi customer nahi mila.</p></div>';
+  document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
+    var p=b.getAttribute("data-remind").split("|");
+    var txt="Assalam o alaikum "+p[0]+" bhai, aapka "+BolKar.money(+p[1])+" udhaar baqi hai. Meherbani karke jald ada kar dein. Shukriya!";
+    if(navigator.clipboard)navigator.clipboard.writeText(txt);
+    BolKar.toast("Reminder text copy ho gaya — WhatsApp mein paste karo");
+  };});
+}
+document.getElementById("kSearch").addEventListener("input",render);
+document.getElementById("khataForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=document.getElementById("kName").value.trim(),amt=+document.getElementById("kAmount").value,
+      phone=document.getElementById("kPhone").value.trim(),type=document.getElementById("kType").value;
+  var c=data.customers.filter(function(x){return x.name.toLowerCase()===name.toLowerCase();})[0];
+  if(!c){c={id:BolKar.uid(),name:name,phone:phone,balance:0,txns:[]};data.customers.push(c);}
+  if(phone)c.phone=phone;
+  if(type==="udhaar")c.balance+=amt;else c.balance=Math.max(0,c.balance-amt);
+  c.txns.push({type:type,amount:amt,date:BolKar.todayStr(),note:"Manual"});
+  BolKar.save(data);e.target.reset();render();BolKar.toast("Khata update ho gaya ✅");
+});
+render();
+</script>
+</body></html>
