@@ -1,36 +1,19 @@
 /* IkramiFy BolKar — shared data layer + Roman Urdu intent engine */
 (function (global) {
 "use strict";
-var KEY = "bolkar_v1";
+var KEY = "bolkar_v2";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function seed(){
-  var t=todayStr();
-  return {
-    customers:[
-      {id:"c1",name:"Ahmed",phone:"0300-1234567",balance:1500,txns:[{type:"udhaar",amount:2000,date:t,note:"Grocery"},{type:"payment",amount:500,date:t,note:"Cash"}]},
-      {id:"c2",name:"Bilal",phone:"0321-7654321",balance:800,txns:[{type:"udhaar",amount:800,date:t,note:"Mobile load + grocery"}]},
-      {id:"c3",name:"Fatima",phone:"0333-5558899",balance:0,txns:[{type:"udhaar",amount:1200,date:t,note:"Monthly rashan"},{type:"payment",amount:1200,date:t,note:"Paid full"}]}
-    ],
-    orders:[
-      {id:"o1",item:"Chicken Biryani",qty:2,price:350,customer:"Ahmed",status:"Delivered",date:t},
-      {id:"o2",item:"Daal Chawal",qty:3,price:200,customer:"Bilal",status:"Preparing",date:t},
-      {id:"o3",item:"Chicken Karahi",qty:1,price:1200,customer:"Fatima",status:"New",date:t}
-    ],
-    reminders:[
-      {id:"r1",text:"Dawai leni hai",time:"09:00",date:t,done:false},
-      {id:"r2",text:"Supplier ko payment karni hai",time:"17:00",date:t,done:false}
-    ],
-    chat:[]
-  };
+function emptyStore(){
+  return {customers:[],orders:[],reminders:[],chat:[]};
 }
 function load(){
   try{var raw=global.localStorage&&global.localStorage.getItem(KEY);
     if(raw){var d=JSON.parse(raw);if(d&&d.customers)return d;}}catch(e){}
-  var s=seed();save(s);return s;
+  var s=emptyStore();save(s);return s;
 }
 function save(d){try{global.localStorage&&global.localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
-function reset(){var s=seed();save(s);return s;}
+function clearAll(){var s=emptyStore();save(s);return s;}
 function money(n){return "Rs. "+Number(n||0).toLocaleString("en-PK");}
 
 /* ---------- Number parsing: digits + Roman Urdu words ---------- */
@@ -102,13 +85,14 @@ function applyCommand(rawText,data){
   var mBal=t.match(/^([a-z]+)\s+(?:ka|ki)\s+balance/)||t.match(/balance\s+(?:of\s+)?([a-z]+)/);
   if(t.indexOf("balance")>-1&&mBal){
     var bc=findCustomer(data,cap(mBal[1]));
-    if(!bc)return done("balance",cap(mBal[1])+" naam ka customer khata mein nahi mila.");
+    if(!bc)return done("balance",cap(mBal[1])+" naam ka customer abhi khata mein nahi hai. Pehle udhaar likhein, misal: '"+cap(mBal[1])+" ka 500 udhaar likho'.");
     return done("balance",bc.name+" ka balance "+money(bc.balance)+" hai."+(bc.balance>0?" Udhaar baqi hai.":" Koi udhaar baqi nahi."),{customer:bc.name,balance:bc.balance});
   }
   /* Payment */
   var mPay=t.match(/^([a-z]+)\s+ne\s+/)||t.match(/^([a-z]+)\s+(?:payment|paisay|paise)/);
   if((t.indexOf("diye")>-1||t.indexOf("diya")>-1||t.indexOf("payment")>-1||t.indexOf("jama")>-1)&&amount&&mPay){
-    var pc=getOrCreateCustomer(data,cap(mPay[1]));
+    var pc=findCustomer(data,cap(mPay[1]));
+    if(!pc)return done("payment",cap(mPay[1])+" naam ka customer abhi khata mein nahi hai, is liye payment nahi likhi. Pehle udhaar likhein.");
     pc.balance=Math.max(0,pc.balance-amount);
     pc.txns.push({type:"payment",amount:amount,date:todayStr(),note:"Voice payment"});
     return done("payment","Theek hai, "+pc.name+" ki "+money(amount)+" payment likh di. Ab balance "+money(pc.balance)+" hai.",{customer:pc.name,amount:amount,balance:pc.balance});
@@ -126,6 +110,7 @@ function applyCommand(rawText,data){
   /* Sales */
   if(t.indexOf("sale")>-1||t.indexOf("bikri")>-1){
     var s=salesToday(data);
+    if(s.count===0)return done("sales","Aaj abhi koi sale nahi hui. Pehla order likhein, misal: 'Order likho 2 biryani'.",{total:0,count:0});
     return done("sales","Aaj ki sale "+money(s.total)+" hui hai, kul "+s.count+" order hue.",{total:s.total,count:s.count});
   }
   /* Bill */
@@ -192,13 +177,10 @@ function initChrome(){
   });
   var burger=document.querySelector(".burger"),links=document.querySelector("nav.links");
   if(burger&&links)burger.addEventListener("click",function(){links.classList.toggle("open");});
-  document.querySelectorAll("[data-reset]").forEach(function(b){
-    b.addEventListener("click",function(){reset();toast("Demo data reset ho gaya");setTimeout(function(){location.reload();},700);});
-  });
 }
 if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",initChrome);
 
-var api={KEY:KEY,seed:seed,load:load,save:save,reset:reset,money:money,parseNumber:parseNumber,
+var api={KEY:KEY,emptyStore:emptyStore,load:load,save:save,clearAll:clearAll,money:money,parseNumber:parseNumber,
 estimateBill:estimateBill,applyCommand:applyCommand,salesToday:salesToday,findCustomer:findCustomer,
 esc:esc,toast:toast,speak:speak,todayStr:todayStr,uid:uid};
 global.BolKar=api;
