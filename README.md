@@ -4,7 +4,7 @@
 
 **Bolo, kaam ho jayega.** Voice-first AI for Pakistan's non-English users.
 
-### ▶️ Live App: https://ikramify.github.io/ikramify-bolkar/
+### ▶️ Live App: https://bolkar.ikramify.store/
 
 ## The Problem
 
